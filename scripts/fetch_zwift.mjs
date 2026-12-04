@@ -49,23 +49,22 @@ writeFileSync(JSON_OUT, JSON.stringify({ asOf, riderId: RIDER_ID, stats }, null,
 
 const pretty = (s) => { if (!s) return s; const w = String(s).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toLowerCase(); const t = w.charAt(0).toUpperCase() + w.slice(1); return t.replace(/^All rounder$/, 'All-rounder'); };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const tile = (k, v, sub = '') => v === null || v === undefined ? '' :
-  `<div class="zr-tile"><div class="zr-k">${esc(k)}</div><div class="zr-v">${esc(v)}</div>${sub ? `<div class="zr-s">${esc(sub)}</div>` : ''}</div>`;
 const rating = stats.veloRating === null ? null : Math.round(stats.veloRating);
-const tiles = [
-  tile('vELO rating', rating, stats.veloCategory ? `Category: ${stats.veloCategory}` : ''),
-  tile('Race finishes', stats.finishes),
-  tile('Wins', stats.wins),
-  tile('Podiums', stats.podiums),
-  tile('Rider type', pretty(stats.phenotype)),
+const item = (v, k) => v === null || v === undefined ? '' : `<span class="zr-item"><b>${esc(v)}</b> ${esc(k)}</span>`;
+const items = [
+  rating === null ? '' : `<span class="zr-item"><b>${rating}</b> vELO${stats.veloCategory ? ' &middot; ' + esc(stats.veloCategory) : ''}</span>`,
+  item(stats.finishes, 'race finishes'),
+  item(stats.wins, 'wins'),
+  item(stats.podiums, 'podiums'),
+  stats.phenotype ? `<span class="zr-item">${esc(pretty(stats.phenotype))}</span>` : '',
 ].filter(Boolean).join('\n      ');
 
 const section = `${START}
-  <section class="recent zr">
-    <h2 class="recent-title">Zwift racing profile</h2>
-    <p class="recent-note">Racing record from ZwiftRacing.app, updated automatically. Last refreshed ${asOf}. <a href="https://zwiftracing.app/riders/${RIDER_ID}" target="_blank" rel="noopener">Full profile</a></p>
-    <div class="zr-grid">
-      ${tiles}
+  <section class="zr-ticker" aria-label="Zwift racing record">
+    <div class="zr-ticker-inner">
+      <span class="zr-label">Zwift racing</span>
+      ${items}
+      <span class="zr-asof">Refreshed daily &middot; ${asOf} &middot; <a href="https://zwiftracing.app/riders/${RIDER_ID}" target="_blank" rel="noopener">Profile</a></span>
     </div>
   </section>
   ${END}`;
