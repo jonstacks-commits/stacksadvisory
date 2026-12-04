@@ -21,6 +21,9 @@ if (!res.ok) {
   process.exit(1);
 }
 const r = await res.json();
+const shape = (o, pre = '') => Object.entries(o || {}).flatMap(([k, v]) =>
+  v && typeof v === 'object' && !Array.isArray(v) ? shape(v, pre + k + '.') : [`${pre}${k}: ${Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v}`]);
+console.log('Response shape (keys and types only):\n' + shape(r).join('\n'));
 
 // Only public competitive-record fields. Body metrics, age and power are deliberately excluded.
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -53,7 +56,7 @@ const rating = stats.veloRating === null ? null : Math.round(stats.veloRating);
 const item = (v, k) => v === null || v === undefined ? '' : `<span class="zr-item"><b>${esc(v)}</b> ${esc(k)}</span>`;
 const items = [
   rating === null ? '' : `<span class="zr-item"><b>${rating}</b> vELO${stats.veloCategory ? ' &middot; ' + esc(stats.veloCategory) : ''}</span>`,
-  item(stats.finishes, 'race finishes'),
+  item(stats.finishes, 'races'),
   item(stats.wins, 'wins'),
   item(stats.podiums, 'podiums'),
   stats.phenotype ? `<span class="zr-item">${esc(pretty(stats.phenotype))}</span>` : '',
@@ -62,7 +65,7 @@ const items = [
 const section = `${START}
   <section class="zr-ticker" aria-label="Zwift racing record">
     <div class="zr-ticker-inner">
-      <span class="zr-label">Zwift racing</span>
+      <span class="zr-label">Zwift racing &middot; last 90 days</span>
       ${items}
       <span class="zr-asof">Refreshed daily &middot; ${asOf} &middot; <a href="https://zwiftracing.app/riders/${RIDER_ID}" target="_blank" rel="noopener">Profile</a></span>
     </div>
