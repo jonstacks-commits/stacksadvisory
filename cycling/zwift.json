@@ -1,0 +1,13 @@
+{
+  "asOf": "2026-12-04",
+  "riderId": "567370",
+  "stats": {
+    "veloRating": 727.3955392780795,
+    "veloCategory": "Emerald",
+    "finishes": 16,
+    "wins": 2,
+    "podiums": 4,
+    "dnfs": 0,
+    "phenotype": "allRounder"
+  }
+}
