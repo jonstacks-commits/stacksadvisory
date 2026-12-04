@@ -155,3 +155,26 @@ main {
   .lede { font-size: 16px; }
   .pdf-viewer { height: 70vh; }
 }
+
+/* Recent Zwift activity */
+.recent { margin-bottom: 40px; }
+.recent-title { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.01em; }
+.recent-note { margin: 0 0 16px; font-size: 13px; color: #6b645c; }
+.table-wrap { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; box-shadow: 0 1px 3px rgba(28, 26, 24, 0.08); }
+.activity-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.activity-table th, .activity-table td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.activity-table th { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6b645c; background: var(--mist); }
+.activity-table tr:last-child td { border-bottom: 0; }
+.activity-table .num { text-align: right; white-space: nowrap; }
+.badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 3px; background: var(--rust); color: #fff; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; vertical-align: 1px; }
+@media (max-width: 560px) {
+  .activity-table thead { display: none; }
+  .activity-table, .activity-table tbody, .activity-table tr, .activity-table td { display: block; }
+  .activity-table tr { padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .activity-table tr:last-child { border-bottom: 0; }
+  .activity-table td { border: 0; padding: 2px 0; text-align: left !important; white-space: normal; }
+  .activity-table td::before { content: attr(data-label) ": "; color: #6b645c; font-size: 12px; }
+  .activity-table td[data-label="Date"]::before, .activity-table td[data-label="Activity"]::before { content: ""; }
+  .activity-table td[data-label="Activity"] { font-weight: 600; }
+}
+.activity-table td[data-label="Date"] { white-space: nowrap; }
