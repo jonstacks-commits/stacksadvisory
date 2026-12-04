@@ -47,6 +47,7 @@ if (prev && JSON.stringify(prev) === JSON.stringify(stats)) { console.log('No ch
 const asOf = new Date().toISOString().slice(0, 10);
 writeFileSync(JSON_OUT, JSON.stringify({ asOf, riderId: RIDER_ID, stats }, null, 2) + '\n');
 
+const pretty = (s) => { if (!s) return s; const w = String(s).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toLowerCase(); const t = w.charAt(0).toUpperCase() + w.slice(1); return t.replace(/^All rounder$/, 'All-rounder'); };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tile = (k, v, sub = '') => v === null || v === undefined ? '' :
   `<div class="zr-tile"><div class="zr-k">${esc(k)}</div><div class="zr-v">${esc(v)}</div>${sub ? `<div class="zr-s">${esc(sub)}</div>` : ''}</div>`;
@@ -56,7 +57,7 @@ const tiles = [
   tile('Race finishes', stats.finishes),
   tile('Wins', stats.wins),
   tile('Podiums', stats.podiums),
-  tile('Rider type', stats.phenotype),
+  tile('Rider type', pretty(stats.phenotype)),
 ].filter(Boolean).join('\n      ');
 
 const section = `${START}
