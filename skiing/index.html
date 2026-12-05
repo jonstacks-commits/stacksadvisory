@@ -40,6 +40,7 @@ tr:last-child td { border-bottom:0; }
 .video { position:relative; aspect-ratio:16/9; border:1px solid var(--border-light); border-radius:8px; overflow:hidden; background:#000; }
 .video iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
 .video-link { margin-top:10px; margin-bottom:28px; font-size:0.9rem; }
+.video-file { margin:0; } .video-file video { display:block; width:100%; height:auto; border:1px solid var(--border-light); border-radius:8px; background:#000; }
 footer { background:var(--navy); color:#d8d3cc; margin-top:24px; }
 footer .wrap { padding-top:28px; padding-bottom:28px; font-size:0.85rem; line-height:1.7; }
 footer strong { color:#fff; }
@@ -181,6 +182,13 @@ footer a { color:var(--ice); }
   <p class="video-link"><a href="https://www.youtube.com/watch?v=C8PRz7o14mo" target="_blank" rel="noopener">Watch on YouTube</a></p>
   <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/lzQKDslU3Bw" title="Embedded video 3" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
   <p class="video-link"><a href="https://www.youtube.com/watch?v=lzQKDslU3Bw" target="_blank" rel="noopener">Watch on YouTube</a></p>
+  <figure class="video-file">
+    <video controls playsinline preload="metadata" poster="assets/absorption-animation-poster.jpg">
+      <source src="assets/absorption-animation.mp4" type="video/mp4">
+      Your browser can't play this video. <a href="assets/absorption-animation.mp4">Download it instead.</a>
+    </video>
+  </figure>
+  <p class="video-link">Absorption animation, with an on-screen cue: &ldquo;like backpedaling on a bike.&rdquo;</p>
 </section>
 
 </div></main>
