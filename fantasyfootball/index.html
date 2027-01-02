@@ -18,14 +18,15 @@ button{cursor:pointer;white-space:nowrap}button.on,button.go{background:var(--or
 const KEY='orangecrush2';
 const SLOTS={QB:1,RB:2,WR:2,TE:1,FLEX:2,K:1,DEF:1,BN:5};
 const fresh=()=>({names:['Team 1','Team 2'],players:[],slots:{...SLOTS},weeks:{},week:1,prio:0,first:0,next:1});
-const seed=()=>{const s=fresh();s.names=['Team jonstacks','Team 3'];s.week=17;
+const seed=()=>{const s=fresh();s.names=['Team jonstacks','Team drmichael'];s.week=17;
 const L=['QB J. Goff,RB B. Corum,RB D. Henry,WR D. Vele,WR L. Burden III,TE T. Kelce,WR D. Smith OUT,TE G. Kittle,K J. Tucker,DEF Chiefs,QB K. Cousins,QB M. Stafford,RB J. Williams,RB Z. Charbonnet,WR G. Pickens',
-'QB J. Allen,RB J. Gibbs QUES,RB C. McCaffrey OUT,WR J. Chase,WR J. Jefferson,TE S. LaPorta,RB D. Achane IR,RB K. Williams,K K. Fairbairn,DEF Texans,RB J. Love,WR R. Rice,WR M. Nabers,WR D. London,WR C. Olave'];
+'QB J. Burrow,RB J. Coleman,RB J. Taylor,WR P. Bryant,WR T. Higgins,TE I. Likely,RB J. Cook III,WR M. Golden,K W. Lutz,DEF Seahawks,QB P. Mahomes,QB B. Purdy,RB B. Robinson,WR J. Waddle,TE T. McBride'];
 const order=['QB','RB','RB','WR','WR','TE','FLEX','FLEX','K','DEF'];
 L.forEach((l,t)=>l.split(',').forEach((x,i)=>{const [pos,...r]=x.split(' ');s.players.push({id:s.next++,name:r.join(' '),pos,team:t,slot:order[i]||'BN'})}));
-const id=n=>s.players.find(p=>p.name===n).id;s.weeks[17]={pts:{[id('D. Henry')]:'24.70',[id('J. Chase')]:'48.50'},final:null};return s};
+const id=n=>s.players.find(p=>p.name===n).id;s.weeks[17]={pts:{[id('D. Henry')]:'24.70',[id('J. Burrow')]:'32.60',[id('T. Higgins')]:'17.60'},final:null};return s};
 let S=seed(),tab='Matchup',msg='';
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.players&&d.players.length)S=d}catch(e){}
+if(S.names[1]==='Team 3'){const n=seed(),w=S.weeks[17];S.players.filter(p=>p.team===1).forEach(p=>w&&delete w.pts[p.id]);S.players=S.players.filter(p=>p.team===0);n.players.filter(p=>p.team===1).forEach(p=>{const id=S.next++;if(w&&n.weeks[17].pts[p.id])w.pts[id]=n.weeks[17].pts[p.id];S.players.push({...p,id})});if(w)w.final=null;S.names[1]=n.names[1]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){msg='This browser is not saving. Copy a backup from League.'}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const size=()=>Object.values(S.slots).reduce((a,b)=>a+b,0);
