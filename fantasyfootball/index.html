@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orange Crush</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#0b1020;--card:#141b31;--line:#2a3558;--tx:#eef1f8;--mu:#9aa8c9;--or:#ff7a1a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif;padding:16px;max-width:760px;margin:auto}
+h1{color:var(--or);margin:0}h2{font-size:17px;margin:0 0 8px}.mu{color:var(--mu);font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;margin:14px 0}button,input,select,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+button{cursor:pointer;white-space:nowrap}button.on,button.go{background:var(--or);border-color:var(--or);color:#111;font-weight:600}button:disabled{opacity:.4}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}.card input,.card select,.card textarea,.card button{background:var(--bg)}.card button.go{background:var(--or)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0}.row>b{flex:1;min-width:110px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.two>*{min-width:0}table{width:100%;border-collapse:collapse}td,th{padding:6px;text-align:left;border-bottom:1px solid var(--line)}textarea{width:100%;height:90px}
+</style></head><body>
+<h1>Orange Crush</h1><div class="mu">Two-team league · redraft · classic lineups</div>
+<nav id="nav"></nav><main id="main"></main>
+<script>
+const KEY='orangecrush2';
+const SLOTS={QB:1,RB:2,WR:2,TE:1,FLEX:2,K:1,DEF:1,BN:5};
+const fresh=()=>({names:['Team 1','Team 2'],players:[],slots:{...SLOTS},weeks:{},week:1,prio:0,first:0,next:1});
+const seed=()=>{const s=fresh();s.names=['Team jonstacks','Team 3'];s.week=17;
+const L=['QB J. Goff,RB B. Corum,RB D. Henry,WR D. Vele,WR L. Burden III,TE T. Kelce,WR D. Smith OUT,TE G. Kittle,K J. Tucker,DEF Chiefs,QB K. Cousins,QB M. Stafford,RB J. Williams,RB Z. Charbonnet,WR G. Pickens',
+'QB J. Allen,RB J. Gibbs QUES,RB C. McCaffrey OUT,WR J. Chase,WR J. Jefferson,TE S. LaPorta,RB D. Achane IR,RB K. Williams,K K. Fairbairn,DEF Texans,RB J. Love,WR R. Rice,WR M. Nabers,WR D. London,WR C. Olave'];
+const order=['QB','RB','RB','WR','WR','TE','FLEX','FLEX','K','DEF'];
+L.forEach((l,t)=>l.split(',').forEach((x,i)=>{const [pos,...r]=x.split(' ');s.players.push({id:s.next++,name:r.join(' '),pos,team:t,slot:order[i]||'BN'})}));
+const id=n=>s.players.find(p=>p.name===n).id;s.weeks[17]={pts:{[id('D. Henry')]:'24.70',[id('J. Chase')]:'48.50'},final:null};return s};
+let S=seed(),tab='Matchup',msg='';
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.players&&d.players.length)S=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){msg='This browser is not saving. Copy a backup from League.'}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const size=()=>Object.values(S.slots).reduce((a,b)=>a+b,0);
+const roster=t=>S.players.filter(p=>p.team===t).sort((a,b)=>Object.keys(SLOTS).indexOf(a.slot)-Object.keys(SLOTS).indexOf(b.slot));
+const wk=()=>S.weeks[S.week]||(S.weeks[S.week]={pts:{},final:null});
+const total=t=>wk().final?wk().final.totals[t]:roster(t).filter(p=>p.slot!=='BN').reduce((a,p)=>a+(+wk().pts[p.id]||0),0);
+const fits=(p,s)=>s==='BN'||s===p.pos||(s==='FLEX'&&['RB','WR','TE'].includes(p.pos));
+const open=(t,s,id)=>roster(t).filter(p=>p.slot===s&&p.id!==id).length<S.slots[s];
+const weekSel=()=>`<select data-a="week">${Array.from({length:17},(_,i)=>`<option value="${i+1}" ${S.week==i+1?'selected':''}>Week ${i+1}</option>`).join('')}</select>`;
+const views={
+Matchup(){const f=wk().final;return `<div class="row">${weekSel()}<button class="go" data-a="lock">${f?'Unlock week':'Lock week result'}</button></div><div class="two">${[0,1].map(t=>{
+ const list=f?f.lines[t]:roster(t).filter(p=>p.slot!=='BN').map(p=>({id:p.id,name:p.name,slot:p.slot,pts:wk().pts[p.id]??''}));
+ return `<div class="card"><h2>${esc(S.names[t])}: ${total(t).toFixed(2)}</h2>${list.map(p=>`<div class="row"><span class="mu">${p.slot}</span><b>${esc(p.name)}</b><input type="number" step="0.01" style="width:80px" data-a="pts" data-id="${p.id}" value="${p.pts}" ${f?'disabled':''} aria-label="points"></div>`).join('')||'<div class="mu">No starters yet. Add players under Rosters.</div>'}</div>`}).join('')}</div><div class="mu">Enter each starter's points from your scoring source. Locking a week adds it to the standings.</div>`},
+Standings(){const r=[0,1].map(t=>({t,w:0,l:0,d:0,pf:0}));Object.values(S.weeks).forEach(w=>{if(!w.final)return;const[a,b]=w.final.totals;r[0].pf+=a;r[1].pf+=b;if(a===b){r[0].d++;r[1].d++}else{r[a>b?0:1].w++;r[a>b?1:0].l++}});r.sort((a,b)=>b.w-a.w||b.pf-a.pf);
+ return `<div class="card"><table><tr><th>Team</th><th>W-L-T</th><th>Points</th></tr>${r.map(x=>`<tr><td>${esc(S.names[x.t])}</td><td>${x.w}-${x.l}-${x.d}</td><td>${x.pf.toFixed(2)}</td></tr>`).join('')}</table></div>`},
+Rosters(){const n=S.players.length,full=n>=size()*2,r=Math.floor(n/2),up=(n%2===0)===(r%2===0)?S.first:1-S.first;
+ return `<div class="card"><h2>${full?'Waivers and free agents':'Snake draft'}</h2><div class="mu">${full?'Priority: '+esc(S.names[S.prio])+'. Drop a player first, then add. A priority claim moves that team to last.':'Round '+(r+1)+', on the clock: '+esc(S.names[up])}</div>
+ <div class="row"><input id="pname" placeholder="Player name"><select id="ppos">${['QB','RB','WR','TE','K','DEF'].map(p=>`<option>${p}</option>`).join('')}</select><select id="pteam">${[0,1].map(t=>`<option value="${t}" ${t===(full?S.prio:up)?'selected':''}>${esc(S.names[t])}</option>`).join('')}</select><button class="go" data-a="add">Add</button></div>
+ <label class="mu"><input type="checkbox" id="claim"> Waiver claim (uses priority)</label></div>
+ <div class="two">${[0,1].map(t=>`<div class="card"><h2>${esc(S.names[t])} (${roster(t).length}/${size()})</h2>${roster(t).map(p=>`<div class="row"><b>${esc(p.name)} <span class="mu">${p.pos}</span></b><select data-a="slot" data-id="${p.id}">${Object.keys(S.slots).filter(s=>fits(p,s)).map(s=>`<option ${p.slot===s?'selected':''}>${s}</option>`).join('')}</select><button data-a="drop" data-id="${p.id}">Drop</button></div>`).join('')}</div>`).join('')}</div>`},
+Trade(){const closed=S.week>11;return `<div class="card"><h2>Player trade</h2><div class="mu">${closed?'The week 11 deadline has passed.':'Deadline: week 11. Review window: 2 days, no vetoes. Record the trade once the review ends.'}</div>${[0,1].map(t=>`<div class="row"><b>${esc(S.names[t])} sends</b><select id="tr${t}">${roster(t).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>`).join('')}<button class="go" data-a="trade" ${closed?'disabled':''}>Record trade</button></div>`},
+Scoring(){const t=(h,s)=>`<div class="card"><h2>${h}</h2><table>${s.split(';').map(r=>{const[a,b]=r.split('=');return `<tr><td>${a}</td><td>${b}</td></tr>`}).join('')}</table></div>`;
+ return '<div class="mu">Preset: Sleeper default, full PPR.</div>'
+ +t('Passing','Passing yards=0.04 per yard;Passing TD=4;1st down=0;2-point conversion=2;Interception=-1;Pick-six thrown=0;QB sacked=0;40+ yard completion bonus=0;40+ and 50+ yard pass TD bonuses=0;Completion, incompletion, attempt=0')
+ +t('Rushing','Rushing yards=0.1 per yard;Rushing TD (including QB)=6;1st down=0;2-point conversion=2;40+ yard rush bonus=0')
+ +t('Receiving','Reception=1;Receiving yards=0.1 per yard;Receiving TD=6;1st down=0;2-point conversion=2;0-4 yard reception bonus=0')
+ +t('Kicking','PAT made=1;FG made (base)=0;FG 0-39 yards=3;FG 40-49 yards=4;FG 50-59 yards=5;FG 60+ yards=6;FG 50+ (combined setting)=0;PAT missed=-1;FG missed=-1;Distance-band misses=0;Points per FG yard, and per yard over 30=0')
+ +t('Team defense','Interception=2;Fumble recovery=2;Forced fumble=1;Safety=2;Blocked kick=2;Sack=1;Defensive TD=6;2-point conversion return=0;Interception, fumble and blocked kick return yards=0;Tackles, sack yards, QB hits, passes defended=0;3 and out, 4th down stop, forced punt=0')
+ +t('Points allowed','Per point allowed=0;0=10;1-6=7;7-13=4;14-20=1;21-27=0;28-34=-1;35+=-4')
+ +t('Yards allowed','Every band and per yard=0')
+ +t('Team special teams','TD=6;Forced fumble=1;Fumble recovery=1;Solo tackle=0;Punt, kick and missed FG return yards=0')
+ +t('Special teams player','TD=6;Forced fumble=1;Fumble recovery=1;Solo tackle=0;Punt and kick return yards=0')
+ +t('Individual defensive players','Tackles, tackle for loss and sacks shown=0')
+ +t('Fumbles','Fumble=0;Fumble lost=-2;Fumble recovery TD=6')
+ +t('Milestone and position bonuses','Yardage games (rushing, receiving, passing, combined)=0;25+ completions and 20+ carries=0;1st down bonus (QB, RB, WR, TE)=0')
+ +'<div class="mu">Not yet copied: the rest of the rushing and receiving bonus lists.</div>'},
+League(){return `<div class="card"><h2>Teams</h2>${[0,1].map(t=>`<div class="row"><input data-a="name" data-id="${t}" value="${esc(S.names[t])}" aria-label="Team name"></div>`).join('')}<div class="row">First draft pick <select data-a="first">${[0,1].map(t=>`<option value="${t}" ${S.first===t?'selected':''}>${esc(S.names[t])}</option>`).join('')}</select></div></div>
+ <div class="card"><h2>Roster spots</h2><div class="row">${Object.keys(S.slots).map(s=>`<label class="mu">${s} <input type="number" min="0" max="12" style="width:60px" data-a="cfg" data-id="${s}" value="${S.slots[s]}"></label>`).join('')}</div></div>
+ <div class="card"><h2>Rules</h2><div class="mu">Rolling waivers, clearing Wednesday 1 AM after games. Dropped players stay on waivers 2 days. Trade review 2 days, no vetoes, deadline week 11. No IR slots. No auto-subs. Draft pick trading allowed. Timing rules are on the honor system.</div></div>
+ <div class="card"><h2>Share or back up</h2><div class="mu">Data stays in this browser. Send the code to the other owner to load it on their device.</div><textarea id="code" aria-label="Backup code"></textarea><div class="row"><button data-a="export">Copy code</button><button data-a="import">Load code</button><button data-a="reset">New season</button></div></div>`}};
+let armed=false;
+function draw(){document.getElementById('nav').innerHTML=Object.keys(views).map(v=>`<button class="${v===tab?'on':''}" data-tab="${v}">${v}</button>`).join('');
+ document.getElementById('main').innerHTML=(msg?`<div class="card" role="status">${esc(msg)}</div>`:'')+views[tab]();msg=''}
+const $=i=>document.getElementById(i);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,id=+b.dataset.id;
+ if(b.dataset.tab){tab=b.dataset.tab;return draw()}
+ if(a==='add'){const name=$('pname').value.trim(),pos=$('ppos').value,t=+$('pteam').value,claim=$('claim').checked;
+  if(!name)msg='Type a player name.';else if(roster(t).length>=size())msg='That roster is full.';else if(S.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))msg='That player is already rostered.';else if(claim&&t!==S.prio)msg='That team does not hold priority.';
+  else{const p={id:S.next++,name,pos,team:t,slot:'BN'};p.slot=Object.keys(S.slots).find(s=>fits(p,s)&&open(t,s))||'BN';S.players.push(p);if(claim)S.prio=1-t}}
+ if(a==='drop')S.players=S.players.filter(p=>p.id!==id);
+ if(a==='lock'){const w=wk();if(w.final)w.final=null;else w.final={totals:[total(0),total(1)],lines:[0,1].map(t=>roster(t).filter(p=>p.slot!=='BN').map(p=>({id:p.id,name:p.name,slot:p.slot,pts:w.pts[p.id]??0})))}}
+ if(a==='trade'){const x=S.players.find(p=>p.id==$('tr0').value),y=S.players.find(p=>p.id==$('tr1').value);if(x&&y){x.team=1;y.team=0;x.slot=y.slot='BN';msg='Trade recorded. Both players are on the bench.'}else msg='Each team needs a player to send.'}
+ if(a==='export'){const c=JSON.stringify(S);$('code').value=c;$('code').select();navigator.clipboard?.writeText(c).catch(()=>{});return}
+ if(a==='import'){try{const d=JSON.parse($('code').value);if(!Array.isArray(d.players)||!d.weeks||!d.slots)throw 0;d.players.forEach(p=>{p.id=+p.id;p.team=+p.team;if(!(p.slot in SLOTS))p.slot='BN'});S=d;msg='League loaded.'}catch(x){msg='That code could not be read.'}}
+ if(a==='reset'){if(!armed){armed=true;b.textContent='Tap again to erase';return}const n=S.names;S=fresh();S.names=n}
+ armed=false;save();draw()});
+document.addEventListener('change',e=>{const el=e.target,a=el.dataset.a,id=el.dataset.id,v=el.value;if(!a)return;
+ if(a==='week')S.week=+v;else if(a==='pts')wk().pts[id]=v;else if(a==='name')S.names[+id]=v.trim()||'Team '+(+id+1);else if(a==='first')S.first=+v;else if(a==='cfg')S.slots[id]=Math.max(0,Math.min(12,parseInt(v)||0));
+ else if(a==='slot'){const p=S.players.find(p=>p.id==id);if(open(p.team,v,p.id))p.slot=v;else msg=v+' is full. Bench that starter first.'}
+ save();draw()});
+draw();
+</script></body></html>
